@@ -149,7 +149,7 @@ struct ClipContextMenu: View {
         Button("Copy to Clipboard Only\(hint(.copyOnly))") { model.select(index: index); model.perform(.copyOnly) }
         Divider()
         Button("New Clip…\(hint(.newClip))") { model.perform(.newClip) }
-        Button(clip.kind == .image ? "Crop…\(hint(.edit))" : "Edit…\(hint(.edit))") { model.select(index: index); model.perform(.edit) }
+        Button(clip.kind == .image ? "Edit (Crop)…\(hint(.edit))" : "Edit…\(hint(.edit))") { model.select(index: index); model.perform(.edit) }
             .disabled(clip.kind == .files)
         Button("Save As…\(hint(.saveAs))") { model.select(index: index); model.perform(.saveAs) }
         Button("Share…\(hint(.share))") { model.select(index: index); model.perform(.share) }

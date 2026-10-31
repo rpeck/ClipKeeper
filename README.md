@@ -164,7 +164,7 @@ For the Xcode method, code signing, and dependency safety, see
 - `⌘+` opens an empty editor, so that you can type a clip in. On a US
   keyboard, `⌘=` does the same, without Shift.
 - `⌘E` edits text, or crops an image. The result is a new clip, and the
-  original is untouched.
+  original is untouched. The shelf then opens with the new clip selected.
 - `⌘S` saves the clip as a file. The save panel shows the formats for that
   type of clip, with the original format first.
 - `⌘O` opens a link in the browser, or shows files in Finder.

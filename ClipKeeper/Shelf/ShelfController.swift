@@ -214,18 +214,27 @@ final class ShelfController {
             switch clip.kind {
             case .image:
                 guard let snapshot, let data = PBType.imageTypes.compactMap({ snapshot.data(for: $0) }).first else { return }
-                CropWindow.present(imageData: data, title: "Crop Image") { png in
-                    if let new = store.createImageClip(png: png) { _ = new }
+                CropWindow.present(imageData: data, title: "Crop Image") { [weak self] png in
+                    guard let new = store.createImageClip(png: png) else { return }
+                    self?.reveal(new, in: .history)
                 }
             case .files:
                 return
             default:
                 let text = snapshot?.string ?? clip.text
-                TextEditorWindow.present(text: text, isCode: clip.kind == .code, language: clip.language, title: "Edit Clip") { newText in
-                    store.createTextClip(newText, sourceBundleID: clip.sourceBundleID, sourceAppName: clip.sourceAppName)
+                TextEditorWindow.present(text: text, isCode: clip.kind == .code, language: clip.language, title: "Edit Clip") { [weak self] newText in
+                    guard let new = store.createTextClip(newText, sourceBundleID: clip.sourceBundleID, sourceAppName: clip.sourceAppName) else { return }
+                    self?.reveal(new, in: .history)
                 }
             }
         }
+    }
+
+    /// Opens the shelf on a clip that the user just saved, so that the save is
+    /// visible. Without this, the shelf stayed closed and a save gave no sign.
+    private func reveal(_ clip: Clip, in set: ClipSet) {
+        show()
+        viewModel.reveal(uuid: clip.uuid, in: set)
     }
 
     /// An empty editor. The text becomes a new clip at the top of the set
@@ -233,9 +242,10 @@ final class ShelfController {
     func newClip(into set: ClipSet) {
         let store = self.store
         let present = {
-            TextEditorWindow.present(text: "", isCode: false, language: nil, title: "New Clip", mode: .new(setName: set.name)) { text in
+            TextEditorWindow.present(text: "", isCode: false, language: nil, title: "New Clip", mode: .new(setName: set.name)) { [weak self] text in
                 guard let clip = store.createTextClip(text) else { return }
                 if set.collectionID != nil { store.move([clip], to: set) }
+                self?.reveal(clip, in: set)
             }
         }
         if isVisible { hide { present() } } else { present() }

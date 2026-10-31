@@ -108,8 +108,8 @@ struct FullPreviewView: View {
                 Button { model.perform(.saveAs) } label: { Label("Save as…", systemImage: "square.and.arrow.down").fixedSize() }
                     .help("Save as… (\(combo(.saveAs)))")
                 if clip.kind != .files {
-                    Button { model.perform(.edit) } label: { Label(clip.kind == .image ? "Crop" : "Edit", systemImage: clip.kind == .image ? "crop" : "pencil").fixedSize() }
-                        .help("\(clip.kind == .image ? "Crop" : "Edit") (\(combo(.edit)))")
+                    Button { model.perform(.edit) } label: { Label("Edit", systemImage: clip.kind == .image ? "crop" : "pencil").fixedSize() }
+                        .help("\(clip.kind == .image ? "Edit: crop the image" : "Edit") (\(combo(.edit)))")
                 }
             }
             HintRow(hints: [(combo(.moveUp), "Previous clip"), (combo(.moveDown), "Next clip"), (combo(.togglePreview), "Close")])

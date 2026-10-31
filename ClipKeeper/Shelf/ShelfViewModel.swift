@@ -240,6 +240,23 @@ final class ShelfViewModel: ObservableObject {
         if selectedUUIDs.contains(clip.uuid) { selectedUUIDs.remove(clip.uuid) } else { selectedUUIDs.insert(clip.uuid) }
     }
 
+    /// Selects a clip that the user just saved, and says where it went. A
+    /// different tab or a filter can hide the clip, so this opens its set and
+    /// clears the filter when necessary.
+    func reveal(uuid: String, in set: ClipSet) {
+        if !clips.contains(where: { $0.uuid == uuid }) {
+            if let index = sets.firstIndex(where: { $0.id == set.id }) { currentSetIndex = index }
+            filter = ClipFilter()
+            reload(keepSelection: false)
+        }
+        if let index = clips.firstIndex(where: { $0.uuid == uuid }) { select(index: index) }
+        if case .collection(let c) = set {
+            showToast("Saved in \(c.name)")
+        } else {
+            showToast("Saved at the top of History")
+        }
+    }
+
     func showToast(_ message: String) {
         toast = message
         toastTask?.cancel()
