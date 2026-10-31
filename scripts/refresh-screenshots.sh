@@ -47,6 +47,26 @@ sleep 1.5
 pkill -x ClipKeeper || true
 sleep 0.5
 
+# 1b. Clips from other devices, for the filter and the audit window. They are
+#     older than the copies above, so the shelf screenshot starts with those.
+#     The app scans them for personal data when it starts. The email domain
+#     and the AWS key are the documented examples, not real data.
+DB="$(ls "$DEMO"/*.sqlite | head -1)"
+n=0
+add_remote() {   # text, origin, device name, device id ('' for none)
+  n=$((n + 1))
+  local t="${1//\'/\'\'}" when id
+  when=$(( $(date +%s) - 7200 * n ))
+  id="NULL"; [[ -n "$4" ]] && id="'$4'"
+  sqlite3 -cmd "PRAGMA trusted_schema=ON" "$DB" "INSERT INTO clip (uuid, createdAt, updatedAt, kind, title, text, contentHash, byteCount, sourceAppName, pinned, position, lineCount, charCount, hasRich, formats, origin, sourceDevice, sourceDeviceID)
+    VALUES (lower(hex(randomblob(16))), datetime($when, 'unixepoch'), datetime($when, 'unixepoch'), 'text', '$t', '$t', lower(hex(randomblob(8))), length('$t'), '$3', 0, $when, 1, length('$t'), 0, 'Plain text', '$2', '$3', $id);"
+}
+add_remote "Gate code for the office is 4471" network "Pixel" "demo-pixel"
+add_remote "Send the invoice to jane.doe@example.com" network "Pixel" "demo-pixel"
+add_remote "export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE" network "Work Mac" "demo-work-mac"
+add_remote "Stand-up moved to 9:15 tomorrow" network "Work Mac" "demo-work-mac"
+add_remote "Notes from the iPad" handoff "Another Apple device" ""
+
 # 2. Render the views.
 echo "Rendering…"
 (CLIPKEEPER_DATA_DIR="$DEMO" CLIPKEEPER_SNAPSHOT_DIR="$SNAPS" CLIPKEEPER_SNAPSHOT_QUIT=1 "$BIN" -transferEnabled NO >/dev/null 2>&1 &)
@@ -61,7 +81,7 @@ pgrep -x ClipKeeper >/dev/null && { pkill -x ClipKeeper; sleep 0.5; }
 mkdir -p "$OUT"
 [[ -f "$SNAPS/shelf.png" ]] && cp "$SNAPS/shelf.png" "$OUT/shelf-2x.png"
 count=0
-for f in shelf preview preview-image picker search checked confirm settings-keys settings-storage crop editor; do
+for f in shelf preview preview-image picker search filter audit checked confirm settings-keys settings-storage crop editor; do
   src="$SNAPS/$f.png"
   [[ -f "$src" ]] || { echo "  missing $f.png" >&2; continue; }
   cp "$src" "$OUT/$f.png"

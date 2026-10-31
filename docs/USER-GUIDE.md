@@ -220,6 +220,8 @@ A line under the tabs shows the filter, for example "Showing: From Pixel ·
 Possible personal data". Click **Show All** to clear it. The filter stays
 until you clear it, also after the shelf closes.
 
+![The shelf with a filter](images/filter.png)
+
 **Search words.** Type these words in the search field. They filter, and
 the other words search as usual:
 
@@ -257,6 +259,8 @@ lists each device that put clips on this Mac:
 - The number of clips, and how many of them have possible personal data.
 - The date of the first clip and the last clip.
 - The types of the clips.
+
+![The audit window](images/audit.png)
 
 Each row has two buttons:
 
@@ -344,8 +348,8 @@ preview, the Paste as… choices, and the Save as… formats.
 - Rendered as a thumbnail. `Space` shows the full image.
 - Paste as: original, PNG, JPEG, TIFF.
 - Save as: the original format, PNG, JPEG, TIFF, or HEIC.
-- `⌘E` opens the crop tool. Cropping makes a new clip; the original is
-  unchanged.
+- `⌘E`, or Edit (Crop)… in the clip's menu, opens the crop tool. Cropping
+  makes a new clip; the original is unchanged.
 
 **Link**
 - A web address, such as `https://example.com/page`.
@@ -457,7 +461,8 @@ often, without copying it from somewhere first.
 3. Press `⌘Return`, or click Add Clip. `Escape` cancels.
 
 The clip goes to the top of the set that was open in the shelf: History,
-or a collection. ClipKeeper classifies it like a copy, so typed Markdown
+or a collection. The shelf then opens with the new clip selected. ClipKeeper
+classifies it like a copy, so typed Markdown
 becomes a Markdown clip and typed code a code clip.
 
 The `+` at the end of the set tabs, with a folder icon, makes a new
@@ -467,6 +472,13 @@ collection instead.
 
 🛡 Editing never changes the original. The result is a new clip at the top
 of History. Delete the original yourself if you do not want it. Safety first!
+
+After you save, the shelf opens with the new clip selected. A message at
+the bottom says "Saved at the top of History". If a filter or a collection
+tab hides the new clip, the shelf clears the filter and shows History.
+
+To edit, press `⌘E`, or right-click the clip and choose Edit… For an image,
+the menu item is Edit (Crop)….
 
 **Text, Markdown, code, rich text, links, colors**
 1. Select the clip and press `⌘E`.
