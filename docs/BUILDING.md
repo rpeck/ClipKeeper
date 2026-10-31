@@ -113,7 +113,17 @@ Other modes:
 
 The tests run in release mode. One dependency uses the `#Preview` macro,
 which only Xcode can expand, and release mode compiles it out. The tests use
-Swift Testing, which the Command Line Tools include.
+Swift Testing.
+
+The SwiftPM scripts choose the toolchain:
+
+- If Xcode is installed and its license is accepted, they use Xcode.
+- If not, they use the Command Line Tools.
+- To choose yourself, set `DEVELOPER_DIR`.
+
+The Command Line Tools 26.3 do not include the module
+`_Testing_Foundation`, so the tests do not build with them. The app builds
+with either toolchain.
 
 ## Build with Xcode
 
@@ -326,8 +336,12 @@ again. The [Tools](#tools) table lists every tool with its source.
 **`swift` prints "You have not agreed to the Xcode license agreements".**
 Xcode is the selected developer directory but its license is not accepted.
 Run `sudo xcodebuild -license accept`. Or leave Xcode aside and use the
-SwiftPM method, which sets the Command Line Tools as its own developer
-directory.
+SwiftPM method. When the Xcode license is not accepted, the SwiftPM method
+uses the Command Line Tools.
+
+**The tests stop with "no such module '_Testing_Foundation'".** The
+Command Line Tools 26.3 do not include this module. Install Xcode and
+accept its license. The SwiftPM scripts then use Xcode for the tests.
 
 **The build stops at `codesign` and nothing happens.**
 A keychain dialog is waiting, possibly behind other windows. It asks whether

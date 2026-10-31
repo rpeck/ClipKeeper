@@ -11,7 +11,19 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MODE="${1:-build}"
-export DEVELOPER_DIR="${DEVELOPER_DIR:-/Library/Developer/CommandLineTools}"
+# Xcode when it is installed and its license is accepted. Else the Command
+# Line Tools. The Command Line Tools 26.3 ship without the module
+# _Testing_Foundation, so the tests do not build with them.
+if [[ -z "${DEVELOPER_DIR:-}" ]]; then
+  _ck_xcode=/Applications/Xcode.app/Contents/Developer
+  if [[ -d "$_ck_xcode" ]] && DEVELOPER_DIR="$_ck_xcode" xcodebuild -license check >/dev/null 2>&1; then
+    DEVELOPER_DIR="$_ck_xcode"
+  else
+    DEVELOPER_DIR=/Library/Developer/CommandLineTools
+  fi
+  unset _ck_xcode
+fi
+export DEVELOPER_DIR
 # SwiftLint loads SourceKit from the selected toolchain. Point it at the same one.
 export TOOLCHAIN_DIR="${TOOLCHAIN_DIR:-$DEVELOPER_DIR}"
 
