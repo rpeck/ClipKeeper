@@ -208,8 +208,8 @@ field. Choose one source:
 
 - **All Clips.**
 - **Copied on This Mac.**
-- **From Other Devices.** Clips that a phone or another Mac sent, and
-  Universal Clipboard copies.
+- **From Other Devices.** Clips that a phone or another Mac sent,
+  Universal Clipboard copies, and Screen Sharing copies.
 - One device from the **Devices** list. Each device shows its count of
   clips.
 
@@ -910,6 +910,26 @@ directly, `Escape` cancels. Inside a confirmation: `Return` confirms,
     turn off Handoff in System Settings › General › AirDrop & Handoff, on
     one of the devices. On a work Mac, a separate work Apple Account also
     keeps the two apart.
+- 🛡 ClipKeeper marks the copies that macOS Screen Sharing brings from the
+  other Mac.
+  - During a Screen Sharing session, macOS shares the clipboard between
+    the two Macs by default. Each copy on one Mac reaches the other Mac,
+    with no mark.
+  - ClipKeeper warns you the first time in each run that such a copy
+    arrives. The warning explains the risk and how to turn the sharing off.
+    "Show These Clips" opens the shelf with only these copies. "Do not warn
+    me again" turns the warning off.
+  - ClipKeeper records these copies with the source "Screen Sharing" and a
+    teal icon on the card. The filter, the `from:screen` search word, and
+    the audit window show them.
+  - ClipKeeper recognizes a copy in two ways:
+    - The Screen Sharing app is in front when the copy arrives.
+    - A session is open, and the copy has the old text format that Screen
+      Sharing writes. Current apps almost never write this format.
+  - A copy from the other Mac that has neither sign is recorded as a copy
+    from this Mac.
+  - To stop the sharing, turn off Edit › Use Shared Clipboard in the Screen
+    Sharing app on the Mac that views. Then disconnect and connect again.
 - 🛡 ClipKeeper records nothing while the screen is locked. After you
   unlock, it does not record what reached the clipboard while the screen
   was locked. Settings › Privacy can turn this off.

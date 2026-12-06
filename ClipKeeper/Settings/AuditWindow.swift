@@ -17,7 +17,7 @@ final class AuditWindowController {
 
     func show() {
         if window == nil {
-            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 480), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 600), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
             w.title = "Clips from Other Devices"
             w.isReleasedWhenClosed = false
             w.contentView = NSHostingView(rootView: AuditView(store: store, showInShelf: showInShelf))
@@ -42,7 +42,7 @@ struct AuditView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Clips from other devices")
                     .font(.headline)
-                Text("Each row is a device that put clips into ClipKeeper on this Mac: a phone or Mac that sent clips, or Universal Clipboard. Use this list to find clips that must not be here.")
+                Text("Each row is a device that put clips into ClipKeeper on this Mac: a phone or Mac that sent clips, Universal Clipboard, or the shared clipboard of Screen Sharing. Use this list to find clips that must not be here.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -110,8 +110,8 @@ struct AuditView: View {
 
     private func row(_ summary: SourceSummary) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: summary.isHandoff ? "laptopcomputer.and.iphone" : "iphone.and.arrow.forward")
-                .foregroundStyle(summary.isHandoff ? Color.purple : Color.orange)
+            Image(systemName: summary.isHandoff ? "laptopcomputer.and.iphone" : summary.isScreenSharing ? "rectangle.on.rectangle" : "iphone.and.arrow.forward")
+                .foregroundStyle(summary.isHandoff ? Color.purple : summary.isScreenSharing ? Color.teal : Color.orange)
                 .frame(width: 20)
             VStack(alignment: .leading, spacing: 3) {
                 Text(summary.name).font(.body.weight(.medium))

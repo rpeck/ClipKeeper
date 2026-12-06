@@ -76,6 +76,9 @@ struct Clip: Codable, Identifiable, Hashable, FetchableRecord, MutablePersistabl
     /// Universal Clipboard (Handoff) from another device on the Apple Account.
     static let handoffOrigin = "handoff"
     static let handoffDeviceName = "Another Apple device"
+    /// The shared clipboard of macOS Screen Sharing, from the other Mac in a session.
+    static let screenSharingOrigin = "screenSharing"
+    static let screenSharingDeviceName = "Screen Sharing"
 
     static func == (lhs: Clip, rhs: Clip) -> Bool { lhs.uuid == rhs.uuid && lhs.updatedAt == rhs.updatedAt && lhs.pinned == rhs.pinned && lhs.linkTitle == rhs.linkTitle && lhs.collectionID == rhs.collectionID }
     func hash(into hasher: inout Hasher) { hasher.combine(uuid) }
@@ -90,6 +93,9 @@ extension Clip {
     /// True for a clip that came through Universal Clipboard.
     var isFromHandoff: Bool { origin == Clip.handoffOrigin }
 
+    /// True for a clip that came through the shared clipboard of Screen Sharing.
+    var isFromScreenSharing: Bool { origin == Clip.screenSharingOrigin }
+
     var personalData: PersonalDataFlags { PersonalDataFlags(rawValue: piiFlags ?? 0) }
 
     /// True for any clip that did not start on this Mac.
@@ -98,7 +104,10 @@ extension Clip {
     /// "Pixel", "Work Mac", or "Another Apple device"; nil for this Mac.
     var sourceDeviceName: String? {
         guard isFromOtherDevice else { return nil }
-        return sourceDevice ?? (isFromHandoff ? Clip.handoffDeviceName : sourceAppName)
+        if let sourceDevice { return sourceDevice }
+        if isFromHandoff { return Clip.handoffDeviceName }
+        if isFromScreenSharing { return Clip.screenSharingDeviceName }
+        return sourceAppName
     }
 
     /// A one-line summary shown under the preview, like "40 lines · 1545 characters".
@@ -154,6 +163,8 @@ extension Clip {
             lines.append("Received over the local network from: \(sourceDeviceName ?? "another device")")
         } else if isFromHandoff {
             lines.append("From another Apple device on your Apple Account (Universal Clipboard)")
+        } else if isFromScreenSharing {
+            lines.append("From the other Mac in a Screen Sharing session (shared clipboard)")
         } else if let sourceAppName {
             lines.append("Copied from: \(sourceAppName)")
         }

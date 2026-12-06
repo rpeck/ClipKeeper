@@ -50,6 +50,7 @@ struct SourceSummary: Identifiable, Hashable {
 
     var id: SourceKey { key }
     var isHandoff: Bool { key.origin == Clip.handoffOrigin }
+    var isScreenSharing: Bool { key.origin == Clip.screenSharingOrigin }
 }
 
 /// Search words that filter instead of match: `from:other`, `from:this`,

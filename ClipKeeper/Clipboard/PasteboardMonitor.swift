@@ -31,11 +31,18 @@ final class PasteboardMonitor {
     var screenLocked = ScreenLock.isLocked()
     private var lockObservers: [NSObjectProtocol] = []
 
+    /// True while a Screen Sharing session is open. Tests replace it.
+    var screenSharingActive: () -> Bool = { ScreenSharingSession.isActive() }
+
     /// How long a change may stay incomplete before it is dropped.
     var settleTimeout: TimeInterval = 2.0
 
     /// Called after a clip is stored. Used for the menu bar flash.
     var onCapture: ((Clip) -> Void)?
+
+    /// Called after a copy from the shared clipboard of Screen Sharing is
+    /// stored. Used for the warning.
+    var onScreenSharingCopy: ((Clip) -> Void)?
 
     /// Set CLIPKEEPER_DEBUG=1 to log every capture with its duration.
     nonisolated static let debug = ProcessInfo.processInfo.environment["CLIPKEEPER_DEBUG"] == "1"
@@ -173,14 +180,28 @@ final class PasteboardMonitor {
             return
         }
         let front = NSWorkspace.shared.frontmostApplication
-        let handoff = snapshot.has(PBType.remoteClipboard)
+        let source = Self.origin(types: snapshot.allTypes, frontBundleID: front?.bundleIdentifier, screenSharingActive: screenSharingActive)
         if let clip = store.ingest(snapshot, sourceBundleID: front?.bundleIdentifier, sourceAppName: front?.localizedName,
-                                   origin: handoff ? Clip.handoffOrigin : nil, sourceDevice: handoff ? Clip.handoffDeviceName : nil) {
+                                   origin: source?.origin, sourceDevice: source?.device) {
             onCapture?(clip)
+            if clip.isFromScreenSharing { onScreenSharingCopy?(clip) }
         }
         if PasteboardMonitor.debug {
             NSLog("pasteboard change %d accepted after %d reads, %d types, stored in %.0f ms", p.count, p.reads, snapshot.allTypes.count, Date().timeIntervalSince(started) * 1000)
         }
+    }
+
+    /// Where a copy came from, when not from this Mac: Universal Clipboard,
+    /// or the shared clipboard of Screen Sharing. Nil for a copy made here.
+    static func origin(types: Set<String>, frontBundleID: String?, screenSharingActive: () -> Bool) -> (origin: String, device: String)? {
+        if types.contains(PBType.remoteClipboard) { return (Clip.handoffOrigin, Clip.handoffDeviceName) }
+        // The user copied in the window of the other Mac.
+        if frontBundleID == ScreenSharingSession.viewerBundleID { return (Clip.screenSharingOrigin, Clip.screenSharingDeviceName) }
+        // The other Mac pushed its clipboard while another app was in front.
+        if types.contains(PBType.traditionalMacText), screenSharingActive() {
+            return (Clip.screenSharingOrigin, Clip.screenSharingDeviceName)
+        }
+        return nil
     }
 
     private func isOwnWrite() -> Bool {

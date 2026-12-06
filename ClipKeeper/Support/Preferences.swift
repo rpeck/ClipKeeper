@@ -26,7 +26,9 @@ enum PrefKey {
     static let shelfPinned = "shelfPinned"
     static let recordOtherDevices = "recordOtherDevices"
     static let recordWhileLocked = "recordWhileLocked"
+    static let screenSharingWarningOff = "screenSharingWarningOff"
     static let handoffBackfillDone = "handoffBackfillDone"
+    static let screenSharingBackfillDone = "screenSharingBackfillDone"
     static let personalDataDetectorVersion = "personalDataDetectorVersion"
     static let transferEnabled = "transferEnabled"
     static let transferAlias = "transferAlias"
@@ -154,6 +156,15 @@ final class Preferences: ObservableObject {
     var recordWhileLocked: Bool {
         get { defaults.bool(forKey: PrefKey.recordWhileLocked) }
         set { defaults.set(newValue, forKey: PrefKey.recordWhileLocked); objectWillChange.send() }
+    }
+    /// The user turned off the warning about the shared clipboard of Screen Sharing.
+    var screenSharingWarningOff: Bool {
+        get { defaults.bool(forKey: PrefKey.screenSharingWarningOff) }
+        set { defaults.set(newValue, forKey: PrefKey.screenSharingWarningOff) }
+    }
+    var screenSharingBackfillDone: Bool {
+        get { defaults.bool(forKey: PrefKey.screenSharingBackfillDone) }
+        set { defaults.set(newValue, forKey: PrefKey.screenSharingBackfillDone) }
     }
     var handoffBackfillDone: Bool {
         get { defaults.bool(forKey: PrefKey.handoffBackfillDone) }

@@ -37,6 +37,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             prefs.personalDataDetectorVersion = PersonalDataDetector.version
         }
         store.scanUnscannedForPersonalData()
+        if !prefs.screenSharingBackfillDone {
+            // Once: mark the Screen Sharing copies that older versions stored.
+            DispatchQueue.main.async { [store, prefs] in
+                store?.backfillScreenSharingOrigins()
+                prefs.screenSharingBackfillDone = true
+            }
+        }
         if !prefs.handoffBackfillDone {
             // Once: mark the Universal Clipboard clips that older versions stored.
             DispatchQueue.main.async { [store, prefs] in
@@ -63,6 +70,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         CodeHighlighter.shared.warmUp()
         monitor = PasteboardMonitor(store: store, prefs: prefs)
         monitor.onCapture = { [weak self] _ in self?.flashStatusItem() }
+        monitor.onScreenSharingCopy = { [weak self] _ in
+            // After the capture finishes, not inside the pasteboard check.
+            DispatchQueue.main.async { self?.warnAboutScreenSharing() }
+        }
         monitor.start()
 
         buildMainMenu()
@@ -253,6 +264,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func openKeySettings() { settings.show(tab: .keys) }
 
     @objc private func openAudit() { audit.show() }
+
+    // MARK: Screen Sharing warning
+
+    /// True after the warning showed in this run of the app.
+    private var screenSharingWarned = false
+
+    /// Warns the first time in each run of the app that a copy came through
+    /// the shared clipboard of Screen Sharing. Copies then cross between the
+    /// Macs with no action and no mark, so the warning must be hard to miss.
+    private func warnAboutScreenSharing() {
+        guard !screenSharingWarned, !prefs.screenSharingWarningOff else { return }
+        screenSharingWarned = true
+        let alert = NSAlert()
+        alert.alertStyle = .critical
+        alert.messageText = "Screen Sharing copies your clipboard to another Mac"
+        alert.informativeText = """
+            ClipKeeper just recorded a copy that came from the other Mac in a Screen Sharing session.
+
+            While the session is open, macOS copies every clipboard change between the two Macs, in both directions. You do not have to paste. Passwords, keys, and personal data that you copy on one Mac also reach the other Mac.
+
+            ClipKeeper records these copies and marks them "Screen Sharing".
+
+            To stop it: on the Mac that shows the other screen, open the Screen Sharing app, and turn off Edit › Use Shared Clipboard. Then disconnect and connect again.
+            """
+        alert.addButton(withTitle: "Show These Clips")
+        alert.addButton(withTitle: "OK")
+        alert.showsSuppressionButton = true
+        alert.suppressionButton?.title = "Do not warn me again"
+        NSApp.activate(ignoringOtherApps: true)
+        let response = alert.runModal()
+        if alert.suppressionButton?.state == .on { prefs.screenSharingWarningOff = true }
+        guard response == .alertFirstButtonReturn else { return }
+        let key = SourceKey(origin: Clip.screenSharingOrigin, deviceID: nil, deviceName: Clip.screenSharingDeviceName)
+        shelf.viewModel.filter = ClipFilter(source: .device(key))
+        shelf.show()
+    }
 
     @objc private func openUserGuide() {
         if let url = Bundle.main.url(forResource: "USER-GUIDE", withExtension: "md") {

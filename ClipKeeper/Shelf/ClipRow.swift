@@ -64,6 +64,12 @@ struct ClipRow: View {
                     .foregroundStyle(.purple)
                     .frame(width: 14)
                     .help("From another Apple device on your Apple Account (Universal Clipboard)")
+            } else if clip.isFromScreenSharing {
+                Image(systemName: "rectangle.on.rectangle")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.teal)
+                    .frame(width: 14)
+                    .help("From the other Mac in a Screen Sharing session (shared clipboard)")
             } else if let icon = AppIcons.icon(forBundleID: clip.sourceBundleID) {
                 Image(nsImage: icon).resizable().frame(width: 14, height: 14)
             } else {

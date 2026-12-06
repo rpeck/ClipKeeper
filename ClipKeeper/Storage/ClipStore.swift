@@ -166,7 +166,7 @@ final class ClipStore: ObservableObject {
                 let name: String? = row["name"]
                 let kinds = ((row["kinds"] as String?) ?? "").split(separator: ",").compactMap { ClipKind(rawValue: String($0)) }
                 return SourceSummary(key: SourceKey(origin: origin, deviceID: id, deviceName: id == nil ? name : nil),
-                                     name: name ?? (origin == Clip.handoffOrigin ? Clip.handoffDeviceName : "Unknown device"),
+                                     name: name ?? Self.defaultDeviceName(for: origin),
                                      count: row["n"], personalCount: row["flagged"] ?? 0, first: first, last: last, kinds: kinds)
             }
         }) ?? []
@@ -486,6 +486,26 @@ final class ClipStore: ObservableObject {
             } else {
                 try db.execute(sql: "UPDATE clip SET position = ?, updatedAt = ? WHERE uuid = ?", arguments: [now.timeIntervalSince1970, now, clip.uuid])
             }
+        }
+        bump()
+    }
+
+    static func defaultDeviceName(for origin: String) -> String {
+        switch origin {
+        case Clip.handoffOrigin: return Clip.handoffDeviceName
+        case Clip.screenSharingOrigin: return Clip.screenSharingDeviceName
+        default: return "Unknown device"
+        }
+    }
+
+    /// Marks the clips that older versions stored while the Screen Sharing app
+    /// was in front. Those came from the other Mac in the session. Runs once.
+    /// Copies that arrived while another app was in front stay unmarked,
+    /// because nothing stored proves where they came from.
+    func backfillScreenSharingOrigins() {
+        try? db.write { db in
+            try db.execute(sql: "UPDATE clip SET origin = ?, sourceDevice = ? WHERE origin IS NULL AND sourceBundleID = ?",
+                           arguments: [Clip.screenSharingOrigin, Clip.screenSharingDeviceName, ScreenSharingSession.viewerBundleID])
         }
         bump()
     }

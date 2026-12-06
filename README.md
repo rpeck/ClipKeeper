@@ -539,6 +539,11 @@ answers common problems.
   can delete any that an older version stored. To stop macOS from sharing
   the clipboard at all, turn off Handoff in System Settings › General ›
   AirDrop & Handoff on one of the Macs.
+- macOS Screen Sharing also shares the clipboard between the two Macs, and
+  it marks nothing. ClipKeeper records these copies and marks them with the
+  source "Screen Sharing", so that the filter and the audit window show
+  them. To stop the sharing, turn off Edit › Use Shared Clipboard in the
+  Screen Sharing app on the Mac that views.
 - ClipKeeper records nothing while the screen is locked.
 - ClipKeeper records which device each clip came from. To check for leaks,
   choose Clips from Other Devices… from the menu bar icon. The window lists
