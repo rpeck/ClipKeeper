@@ -66,6 +66,7 @@ add_remote "Send the invoice to jane.doe@example.com" network "Pixel" "demo-pixe
 add_remote "export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE" network "Work Mac" "demo-work-mac"
 add_remote "Stand-up moved to 9:15 tomorrow" network "Work Mac" "demo-work-mac"
 add_remote "Notes from the iPad" handoff "Another Apple device" ""
+add_remote "Copied on the other Mac in Screen Sharing" screenSharing "Screen Sharing" ""
 
 # 2. Render the views.
 echo "Rendering…"
